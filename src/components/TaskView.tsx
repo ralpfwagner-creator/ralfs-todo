@@ -1,0 +1,138 @@
+import { useEffect, useRef, useState } from 'react';
+import { Data, INBOX_ID, fmtLongDate, today } from '../model';
+import { store } from '../store';
+import { View, plannedGroups, tasksFor, viewKey, viewTitle } from '../views';
+import { TaskRow } from './TaskRow';
+import * as I from '../icons';
+
+interface Props {
+  data: Data;
+  view: View;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  onMenu: () => void;
+  renameId: string | null;
+  onRenameDone: () => void;
+}
+
+const DONE_KEY = 'rtodo.doneOpen';
+
+export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, onRenameDone }: Props) {
+  const { open, done } = tasksFor(data, view);
+  const [doneOpen, setDoneOpen] = useState<Record<string, boolean>>(() => JSON.parse(localStorage.getItem(DONE_KEY) ?? '{}'));
+  const [title, setTitle] = useState('');
+  const [menu, setMenu] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const key = viewKey(view);
+  const isList = view.kind === 'list';
+  const isCustomList = isList && view.id !== INBOX_ID;
+  const showList = !isList;
+  const showDone = doneOpen[key] ?? true;
+
+  useEffect(() => { setMenu(false); setRenaming(false); }, [key]);
+  useEffect(() => { if (renameId && isList && renameId === view.id) setRenaming(true); }, [renameId, key]);
+
+  const toggleDone = () => {
+    const next = { ...doneOpen, [key]: !showDone };
+    setDoneOpen(next);
+    localStorage.setItem(DONE_KEY, JSON.stringify(next));
+  };
+
+  const add = () => {
+    const t = title.trim();
+    if (!t) return;
+    store.addTask({
+      title: t,
+      listId: isList ? view.id : INBOX_ID,
+      myDay: view.kind === 'myday' ? today() : undefined,
+      important: view.kind === 'important',
+      due: view.kind === 'planned' ? today() : undefined,
+    });
+    setTitle('');
+  };
+
+  const row = (t: (typeof open)[number]) => (
+    <TaskRow key={t.id} task={t} data={data} showList={showList} hideMyDay={view.kind === 'myday'} selected={t.id === selectedId}
+      onOpen={() => onSelect(t.id === selectedId ? null : t.id)} />
+  );
+
+  const heading = viewTitle(view, data);
+  const cls = { myday: 'c-myday', important: 'c-important', planned: 'c-planned', search: 'c-search', list: isCustomList ? 'c-list' : 'c-inbox' }[view.kind];
+
+  return (
+    <main className="main">
+      <header className={'main-head ' + cls}>
+        <button className="icon-btn burger" onClick={onMenu} title="Listen"><I.Menu /></button>
+        <div className="main-title">
+          {renaming && isList ? (
+            <input
+              className="rename" autoFocus defaultValue={heading}
+              onFocus={(e) => e.target.select()}
+              onBlur={(e) => { store.updateList(view.id, { name: e.target.value.trim() || heading }); setRenaming(false); onRenameDone(); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') (e.target as HTMLInputElement).blur(); }}
+            />
+          ) : (
+            <h1 onDoubleClick={() => isCustomList && setRenaming(true)}>{heading}</h1>
+          )}
+          {view.kind === 'myday' && <div className="subtitle">{fmtLongDate()}</div>}
+        </div>
+        {isCustomList && (
+          <div className="menu-wrap">
+            <button className="icon-btn" onClick={() => setMenu(!menu)} title="Listenoptionen"><I.More /></button>
+            {menu && (
+              <div className="menu" onMouseLeave={() => setMenu(false)}>
+                <button onClick={() => { setRenaming(true); setMenu(false); }}><I.Edit size={16} /> Liste umbenennen</button>
+                <button className="danger" onClick={() => {
+                  if (confirm(`Liste „${heading}“ mit allen Aufgaben löschen?`)) {
+                    store.deleteList(view.id);
+                    onSelect(null);
+                  }
+                  setMenu(false);
+                }}><I.Trash size={16} /> Liste löschen</button>
+              </div>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div className="tasks">
+        {view.kind === 'planned'
+          ? plannedGroups(open).map((g) => (
+            <section key={g.title}>
+              <div className="group-title">{g.title} <span>{g.tasks.length}</span></div>
+              {g.tasks.map(row)}
+            </section>
+          ))
+          : open.map(row)}
+
+        {open.length === 0 && (done.length === 0 || view.kind === 'planned') && (
+          <div className="empty">
+            {view.kind === 'myday' && <><I.Sun size={48} /><p>Konzentrier dich auf deinen Tag.<br />Füge unten Aufgaben hinzu oder hol dir welche aus deinen Listen (Sonne im Detailbereich).</p></>}
+            {view.kind === 'important' && <><I.Star size={48} /><p>Markiere Aufgaben mit dem Stern, dann erscheinen sie hier.</p></>}
+            {view.kind === 'planned' && <><I.Calendar size={48} /><p>Aufgaben mit Fälligkeitsdatum erscheinen hier.</p></>}
+            {view.kind === 'search' && <><I.Search size={48} /><p>Keine Treffer.</p></>}
+          </div>
+        )}
+
+        {done.length > 0 && view.kind !== 'planned' && (
+          <>
+            <button className="done-toggle" onClick={toggleDone}>
+              {showDone ? <I.ChevronDown size={16} /> : <I.Chevron size={16} />} Erledigt <span>{done.length}</span>
+            </button>
+            {showDone && done.map(row)}
+          </>
+        )}
+      </div>
+
+      {view.kind !== 'search' && (
+        <form className="add" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <button type="submit" className="add-icon" title="Hinzufügen" onClick={() => !title && inputRef.current?.focus()}>
+            {title ? <span className="circle-ghost" /> : <I.Plus />}
+          </button>
+          <input ref={inputRef} placeholder="Aufgabe hinzufügen" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </form>
+      )}
+    </main>
+  );
+}
