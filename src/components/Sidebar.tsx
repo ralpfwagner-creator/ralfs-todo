@@ -50,7 +50,7 @@ export function Sidebar({ snap, view, onView, onSettings, onRenameRequest }: Pro
   return (
     <aside className="sidebar">
       <div className="profile">
-        <div className="avatar"><I.Check size={22} /></div>
+        <img className="avatar" src={import.meta.env.BASE_URL + 'icon-192.png'} alt="" />
         <div className="profile-text">
           <div className="profile-name">Ralfs To Do</div>
           <SyncBadge snap={snap} />

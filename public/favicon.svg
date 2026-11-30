@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7de1"/><stop offset="1" stop-color="#144f9e"/></linearGradient></defs>
-<rect width="64" height="64" rx="14" fill="url(#g)"/>
-<path d="M17 34 L27.5 44 L47.5 22" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#121a2e"/>
+<clipPath id="c"><path d="M150 118 H362 A30 30 0 0 1 392 148 V378 L332 438 H150 A30 30 0 0 1 120 408 V148 A30 30 0 0 1 150 118 Z"/></clipPath>
+<g clip-path="url(#c)"><rect x="120" y="118" width="272" height="320" fill="#f2b21b"/><rect x="120" y="118" width="272" height="58" fill="#d18d10"/></g>
+<path d="M332 438 V398 A20 20 0 0 1 352 378 H392 Z" fill="#d18d10"/>
+<rect x="160" y="84" width="24" height="70" rx="12" fill="#fff"/><rect x="220" y="84" width="24" height="70" rx="12" fill="#fff"/>
+<rect x="280" y="84" width="24" height="70" rx="12" fill="#fff"/><rect x="340" y="84" width="24" height="70" rx="12" fill="#fff"/>
+<text x="256" y="380" font-size="190" font-family="Segoe UI Black, Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle" fill="#121a2e">R</text>
+</svg>

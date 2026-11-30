@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#121a2e"/>
+<clipPath id="c"><rect x="60" y="146" width="186" height="220" rx="30"/></clipPath>
+<g clip-path="url(#c)"><rect x="60" y="146" width="186" height="220" fill="#f2b21b"/><rect x="60" y="146" width="30" height="220" fill="#d18d10"/></g>
+<text x="170" y="320" font-size="170" font-family="Segoe UI Black, Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle" fill="#121a2e">R</text>
+<circle cx="300" cy="186" r="22" fill="#fff"/><path d="M289 186 l8 8 l15 -16" stroke="#121a2e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="336" y="177" width="116" height="18" rx="9" fill="#fff"/>
+<circle cx="300" cy="256" r="22" fill="#fff"/><path d="M289 256 l8 8 l15 -16" stroke="#121a2e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="336" y="247" width="96" height="18" rx="9" fill="#fff"/>
+<circle cx="300" cy="326" r="19" fill="none" stroke="#fff" stroke-width="6"/>
+<rect x="336" y="317" width="116" height="18" rx="9" fill="#fff"/>
+</svg>

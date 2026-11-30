@@ -54,9 +54,7 @@ code { background: #333; padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
 }
 .profile { display: flex; align-items: center; gap: 12px; padding: 4px 8px 14px; }
 .avatar {
-  width: 44px; height: 44px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; color: #fff;
-  background: linear-gradient(#2f7de1, #144f9e);
+  width: 44px; height: 44px; flex: none; display: block;
 }
 .profile-text { flex: 1; min-width: 0; }
 .profile-name { font-weight: 600; }
