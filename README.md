@@ -1,33 +1,41 @@
 # Ralfs To Do
 
-Nachbau von Microsoft To Do als installierbare Web-App (PWA). Die Daten liegen als
-`todo-data.json` im Dropbox-App-Ordner und werden zwischen allen Geräten abgeglichen.
+Eigener Nachfolger von Microsoft To Do: eine installierbare Web-App (PWA) für Windows,
+iPhone und Android. Die Aufgaben liegen in der eigenen Dropbox und werden zwischen allen
+Geräten abgeglichen. Es gibt keinen eigenen Server und keine laufenden Kosten.
 
-## Starten (Entwicklung)
+**App öffnen:** https://ralpfwagner-creator.github.io/ralfs-todo/
+
+## Dokumentation
+
+| Dokument | Für wen / wofür |
+|---|---|
+| [docs/ANLEITUNG-Installation.md](docs/ANLEITUNG-Installation.md) | **App auf neuem PC, iPhone oder Android einrichten**, Bedienung und Hilfe bei Problemen |
+| [docs/TECHNIK-Entwicklung.md](docs/TECHNIK-Entwicklung.md) | Aufbau, Datenformat, Abgleich, Weiterentwickeln auf neuem PC, Veröffentlichen, Icons |
+
+## Funktionen
+
+- Ansichten **Mein Tag**, **Wichtig**, **Geplant** (gruppiert nach Überfällig, Heute, Morgen, Diese Woche, Später), **Aufgaben** und eigene Listen
+- Aufgaben mit Schritten, Notiz, Fälligkeit, Erinnerung, Wiederholung, Stern und Verschieben in andere Listen
+- Listen anlegen, umbenennen (Doppelklick auf den Titel) und löschen
+- Suche über Titel, Notizen und Schritte
+- Offline nutzbar, Abgleich über Dropbox, Handy-Ansicht
+- Import der Microsoft-To-Do-Sicherung, Sicherung als Datei herunterladen
+
+## Schnellstart für Entwicklung
 
 ```powershell
 npm install
+```
+```powershell
 npm run dev
 ```
 
-Dann http://localhost:5173/ öffnen.
+Danach http://localhost:5173/ öffnen. Jeder `git push` auf `main` veröffentlicht automatisch
+über GitHub Pages. Details stehen in [docs/TECHNIK-Entwicklung.md](docs/TECHNIK-Entwicklung.md).
 
-## Aufbau
+## Stand
 
-| Datei | Inhalt |
+| Datum | Meilenstein |
 |---|---|
-| `src/model.ts` | Datenmodell, Datumslogik, Zusammenführen zweier Stände |
-| `src/store.ts` | Lokaler Speicher + Abgleich mit Dropbox (alle 30 s, beim Öffnen, nach Änderungen) |
-| `src/dropbox.ts` | Dropbox-Anmeldung (OAuth PKCE, ohne Server) und Datei-Zugriff |
-| `src/importMs.ts` | Import der Microsoft-To-Do-Sicherung |
-| `src/components/` | Oberfläche |
-| `src/config.ts` | **Dropbox App key** eintragen |
-| `tools/export-mstodo.ps1` | Sicherung aus Microsoft To Do ziehen |
-| `tools/make-icons.mjs` | App-Icons erzeugen (`npm run icons`) |
-
-## Abgleich
-
-Jede Liste und Aufgabe trägt einen Änderungszeitstempel. Ändern zwei Geräte gleichzeitig,
-werden die Stände pro Aufgabe zusammengeführt (neueste Änderung gewinnt). Gelöschtes wird
-60 Tage lang als Lösch-Markierung aufbewahrt, damit es nicht von einem alten Gerät
-zurückkommt.
+| 30.11.2026 | Microsoft To Do gesichert (19 Listen, 330 Aufgaben), erste Version mit Dropbox-Sync, veröffentlicht auf GitHub Pages, App-Symbol „Notizblock“ |
