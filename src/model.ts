@@ -153,15 +153,29 @@ export function normalize(d: Data): Data {
   const cutoff = new Date(Date.now() - TOMBSTONE_DAYS * 864e5).toISOString();
   const keep = <T extends { deleted?: boolean; updatedAt: string }>(x: T) => !x.deleted || x.updatedAt > cutoff;
   const byId = <T extends { id: string }>(a: T, b: T) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-  const lists = d.lists.filter(keep).sort(byId);
+  let lists = d.lists.filter(keep).sort(byId);
+  let tasks = d.tasks.filter(keep).sort(byId);
   if (!lists.some((l) => l.id === INBOX_ID)) lists.unshift(emptyData().lists[0]);
   for (const f of FESTE_LISTEN) {
-    if (lists.some((l) => !l.deleted && festeListe(l) === f.art)) continue;
+    const kandidaten = lists.filter((l) => !l.deleted && festeListe(l) === f.art);
+    if (kandidaten.length > 1) {
+      // Doppelte feste Liste (z. B. Platzhalter eines Geräts + echte Liste vom PC):
+      // die echte, älteste behalten, die übrigen entfernen und deren Einträge dorthin umhängen.
+      // Rein aus den Daten abgeleitet, daher kommen alle Geräte zum selben Ergebnis.
+      const platzhalter = (l: List) => (l.updatedAt === EPOCH ? 1 : 0);
+      const [haupt, ...doppelt] = [...kandidaten].sort((a, b) =>
+        platzhalter(a) - platzhalter(b) || a.createdAt.localeCompare(b.createdAt) || byId(a, b));
+      const weg = new Set(doppelt.map((l) => l.id));
+      lists = lists.filter((l) => !weg.has(l.id));
+      tasks = tasks.map((t) => (weg.has(t.listId) ? { ...t, listId: haupt.id } : t));
+      continue;
+    }
+    if (kandidaten.length === 1) continue;
     const i = lists.findIndex((l) => l.id === f.id);
     const l = { id: f.id, name: f.name, order: 0, createdAt: EPOCH, updatedAt: EPOCH };
     if (i >= 0) lists[i] = l; else lists.push(l);
   }
-  return { version: 1, lists, tasks: d.tasks.filter(keep).sort(byId) };
+  return { version: 1, lists, tasks };
 }
 
 /** Führt zwei Stände zusammen: pro Liste/Aufgabe gewinnt die zuletzt geänderte Fassung. */
