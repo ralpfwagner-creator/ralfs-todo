@@ -40,7 +40,8 @@ export function TaskRow({ task: t, data, showList, hideMyDay, selected, onOpen }
   }
   if (t.recurrence) meta.push(<span key="r" className="meta-ic"><I.Repeat size={13} /></span>);
   if (t.remindAt) meta.push(<span key="b" className="meta-ic"><I.Bell size={13} /></span>);
-  if (t.note.trim()) meta.push(<span key="n" className="meta-ic"><I.Note size={13} /> Notiz</span>);
+  if (t.einkauf && t.note.trim()) meta.push(<span key="n">{t.note.trim().split(/\s*\n\s*/).join(' · ')}</span>);
+  else if (t.note.trim()) meta.push(<span key="n" className="meta-ic"><I.Note size={13} /> Notiz</span>);
 
   return (
     <div className={'task' + (t.done ? ' is-done' : '') + (selected ? ' selected' : '')} onClick={onOpen}>

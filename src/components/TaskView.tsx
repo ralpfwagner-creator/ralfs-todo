@@ -3,6 +3,7 @@ import { Data, INBOX_ID, fmtLongDate, today } from '../model';
 import { store } from '../store';
 import { View, plannedGroups, tasksFor, viewKey, viewTitle } from '../views';
 import { TaskRow } from './TaskRow';
+import { einkaufGruppen, istEinkaufsliste } from '../einkauf';
 import * as I from '../icons';
 
 interface Props {
@@ -28,6 +29,7 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
   const isList = view.kind === 'list';
   const isCustomList = isList && view.id !== INBOX_ID;
   const showList = !isList;
+  const einkauf = isList && data.lists.some((l) => l.id === view.id && istEinkaufsliste(l));
   const showDone = doneOpen[key] ?? true;
 
   useEffect(() => { setMenu(false); setRenaming(false); }, [key]);
@@ -104,6 +106,13 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
               {g.tasks.map(row)}
             </section>
           ))
+          : einkauf
+          ? einkaufGruppen(open).map((g) => (
+            <section key={g.title}>
+              <div className="group-title">{g.title} <span>{g.tasks.length}</span></div>
+              {g.tasks.map(row)}
+            </section>
+          ))
           : open.map(row)}
 
         {open.length === 0 && (done.length === 0 || view.kind === 'planned') && (
@@ -130,7 +139,7 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
           <button type="submit" className="add-icon" title="Hinzufügen" onClick={() => !title && inputRef.current?.focus()}>
             {title ? <span className="circle-ghost" /> : <I.Plus />}
           </button>
-          <input ref={inputRef} placeholder="Aufgabe hinzufügen" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <input ref={inputRef} placeholder={einkauf ? 'Artikel hinzufügen' : 'Aufgabe hinzufügen'} value={title} onChange={(e) => setTitle(e.target.value)} />
         </form>
       )}
     </main>

@@ -79,6 +79,8 @@
 }
 ```
 
+- Artikel im Einkaufszettel haben zusätzlich `kategorie` (Abteilung, z. B. „Gemüse & Kräuter“) und,
+  wenn sie aus der Rezepte-App kommen, `einkauf: { name, menge, einheit }` zum Zusammenzählen.
 - Die Liste `inbox` („Aufgaben“) gibt es immer, sie kann nicht gelöscht werden.
 - Aus Microsoft importierte Einträge haben IDs mit `ms:`-Präfix. Ein erneuter Import
   aktualisiert sie, statt sie zu verdoppeln.
@@ -97,6 +99,20 @@
      dazwischen geschrieben, beginnt der Ablauf von vorn (bis zu 3 Versuche).
 3. Gelöschtes bleibt 60 Tage als Lösch-Markierung (`deleted: true`) in der Datei, damit ein
    Gerät, das länger offline war, die Einträge nicht wiederbelebt.
+
+## Einkaufszettel und Rezepte-App (`src/einkauf.ts`)
+
+- Jede Liste mit „einkauf“ im Namen (z. B. **EINKAUFSZETTEL**) wird nach Abteilungen gruppiert
+  angezeigt: Obst, Gemüse & Kräuter, Brot, Fleisch, Fisch, Milchprodukte & Eier, Tiefkühl, Nudeln/Reis,
+  Backen, Nüsse, Konserven, Öl/Saucen, Gewürze, Getränke, Haushalt, Sonstiges. Die Abteilung wird über
+  Stichwörter aus dem Namen erraten und lässt sich im Detailbereich (🛒-Auswahl) ändern.
+- **Warenkorb der Rezepte-App:** Sie legt je Klick eine Datei in `Apps/Ralfs TODO App/einkauf/` ab
+  (`{ version, erstellt, rezept: { id, titel, portionen }, zutaten: [{ name, menge, einheit }] }`).
+  Beim Abgleich (`store.holeEinkauf`) wird jede Zutat ein eigener Eintrag im Einkaufszettel; gleiche
+  offene Artikel (Name + Einheit) werden zusammengezählt. Danach wird die Datei gelöscht.
+- Dafür meldet sich die Rezepte-App mit dem App key dieser Dropbox-App an. In der Dropbox-App
+  „Ralfs TODO App“ müssen deshalb auch `https://ralpfwagner-creator.github.io/ralfs-rezepte/` und
+  `http://localhost:5180/` als Redirect URIs eingetragen sein.
 
 ## Weiterentwickeln auf einem neuen PC
 

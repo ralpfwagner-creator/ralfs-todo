@@ -3,6 +3,7 @@ import { Data, RECURRENCE_LABEL, RecurrenceType, Task, addDays, fmtDue, today, u
 import { store } from '../store';
 import { visibleLists } from '../views';
 import { Circle } from './TaskRow';
+import { KATEGORIEN, istEinkaufsliste, kategorieVon } from '../einkauf';
 import * as I from '../icons';
 
 interface Props {
@@ -141,6 +142,16 @@ export function TaskDetail({ task: t, data, onClose }: Props) {
               </select>
             </div>
           </div>
+          {data.lists.some((l) => l.id === t.listId && istEinkaufsliste(l)) && (
+            <div className="row-field">
+              <I.Cart />
+              <div className="field-main">
+                <select value={kategorieVon(t)} onChange={(e) => up({ kategorie: e.target.value })} title="Abteilung">
+                  {KATEGORIEN.map((k) => <option key={k} value={k}>{k}</option>)}
+                </select>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="card">

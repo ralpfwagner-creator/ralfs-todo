@@ -19,6 +19,7 @@ Geräten abgeglichen. Es gibt keinen eigenen Server und keine laufenden Kosten.
 - Aufgaben mit Schritten, Notiz, Fälligkeit, Erinnerung, Wiederholung, Stern und Verschieben in andere Listen
 - Listen anlegen, umbenennen (Doppelklick auf den Titel) und löschen
 - Suche über Titel, Notizen und Schritte
+- **Einkaufszettel** nach Abteilungen sortiert; Zutaten kommen per Warenkorb-Knopf direkt aus „Ralfs Rezepte“
 - Offline nutzbar, Abgleich über Dropbox, Handy-Ansicht
 - Import der Microsoft-To-Do-Sicherung, Sicherung als Datei herunterladen
 

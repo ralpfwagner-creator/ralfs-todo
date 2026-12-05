@@ -1,6 +1,7 @@
 // Zentraler Datenspeicher: lokal (localStorage) + Abgleich mit Dropbox.
 import { useSyncExternalStore } from 'react';
-import { DROPBOX_FILE } from './config';
+import { DROPBOX_EINKAUF, DROPBOX_FILE } from './config';
+import { parseEinkauf, uebernehmeEinkauf } from './einkauf';
 import * as dbx from './dropbox';
 import {
   Data, Id, List, Task, INBOX_ID, emptyData, mergeData, normalize, now, nextDue, parseData, today, uid,
@@ -19,6 +20,7 @@ const LS_DATA = 'rtodo.data';
 const LS_REV = 'rtodo.rev';
 const LS_DIRTY = 'rtodo.dirty';
 const LS_LAST = 'rtodo.lastSync';
+const LS_EINKAUF = 'rtodo.einkauf.erledigt'; // schon übernommene Dateien (falls Löschen scheitert)
 
 function loadLocal(): Data {
   try {
@@ -80,6 +82,7 @@ class Store {
     this.running = true;
     this.emit({ status: 'syncing' });
     try {
+      await this.holeEinkauf();
       for (let attempt = 0; ; attempt++) {
         const remoteRev = await dbx.getRev(DROPBOX_FILE);
         if (remoteRev && remoteRev === this.rev && !this.dirty) break; // nichts zu tun
@@ -121,6 +124,36 @@ class Store {
       this.running = false;
       if (this.again) { this.again = false; void this.sync(); }
     }
+  }
+
+  /** Holt Zutaten aus der Rezepte-App ab und sortiert sie in den Einkaufszettel ein. */
+  private async holeEinkauf() {
+    const dateien = (await dbx.listFolder(DROPBOX_EINKAUF)).filter((n) => n.endsWith('.json')).sort();
+    if (!dateien.length) return;
+    const erledigt: string[] = JSON.parse(localStorage.getItem(LS_EINKAUF) ?? '[]');
+    for (const name of dateien) {
+      const pfad = `${DROPBOX_EINKAUF}/${name}`;
+      if (!erledigt.includes(name)) {
+        const text = await dbx.download(pfad);
+        if (text) {
+          try {
+            this.commitOhneSync(uebernehmeEinkauf(this.data, name.replace(/\.json$/, ''), parseEinkauf(text)));
+          } catch (e) {
+            console.warn('Einkaufsdatei übersprungen:', name, e);
+          }
+        }
+        erledigt.push(name);
+        localStorage.setItem(LS_EINKAUF, JSON.stringify(erledigt.slice(-200)));
+      }
+      await dbx.deleteFile(pfad);
+    }
+  }
+
+  private commitOhneSync(next: Data) {
+    this.data = next;
+    this.dirty = true;
+    this.persist();
+    this.emit();
   }
 
   async disconnect() {

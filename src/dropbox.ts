@@ -163,6 +163,29 @@ export async function upload(path: string, content: string, rev: string | null):
   return (await r.json()).rev;
 }
 
+/** Dateinamen in einem Ordner. Leere Liste, wenn es den Ordner nicht gibt. */
+export async function listFolder(path: string): Promise<string[]> {
+  const r = await call('https://api.dropboxapi.com/2/files/list_folder', (tok) => ({
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+  }));
+  if (r.status === 409) return [];
+  if (!r.ok) throw new Error('Dropbox list_folder: ' + r.status);
+  const d = await r.json();
+  return d.entries.filter((e: { '.tag': string }) => e['.tag'] === 'file').map((e: { name: string }) => e.name);
+}
+
+/** Löscht eine Datei. Gibt es sie schon nicht mehr, ist das kein Fehler. */
+export async function deleteFile(path: string): Promise<void> {
+  const r = await call('https://api.dropboxapi.com/2/files/delete_v2', (tok) => ({
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+  }));
+  if (!r.ok && r.status !== 409) throw new Error('Dropbox delete: ' + r.status);
+}
+
 export async function logout() {
   try {
     const tok = localStorage.getItem(LS.access);

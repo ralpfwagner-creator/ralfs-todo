@@ -39,6 +39,10 @@ export interface Task {
   remindAt?: string;
   recurrence?: Recurrence;
   steps: Step[];
+  /** Artikel aus der Rezepte-App (Menge zum Zusammenzählen gleicher Artikel) */
+  einkauf?: { name: string; menge: number | null; einheit: string | null };
+  /** Abteilung im Einkaufszettel (siehe einkauf.ts); leer = aus dem Titel erraten */
+  kategorie?: string;
   order: number;
   createdAt: string;
   updatedAt: string;
