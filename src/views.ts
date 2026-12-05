@@ -1,4 +1,4 @@
-import { Data, INBOX_ID, Task, addDays, today } from './model';
+import { Data, INBOX_ID, List, Task, addDays, festeListe, today } from './model';
 
 export type View =
   | { kind: 'myday' }
@@ -19,8 +19,10 @@ export function viewTitle(v: View, d: Data): string {
   }
 }
 
+// Reihenfolge: Aufgaben, EINKAUFSZETTEL, EINKAUF BASICS, dann die übrigen Listen
+const rang = (l: List) => (l.id === INBOX_ID ? 0 : festeListe(l) === 'zettel' ? 1 : festeListe(l) === 'basics' ? 2 : 3);
 export const visibleLists = (d: Data) =>
-  d.lists.filter((l) => !l.deleted).sort((a, b) => a.order - b.order);
+  d.lists.filter((l) => !l.deleted).sort((a, b) => rang(a) - rang(b) || a.order - b.order);
 
 export const liveTasks = (d: Data) => {
   const lists = new Set(visibleLists(d).map((l) => l.id));

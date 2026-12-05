@@ -56,6 +56,20 @@ export interface Data {
 }
 
 export const INBOX_ID = 'inbox';
+
+// Feste Einkaufslisten: stehen immer oben, lassen sich weder löschen noch umbenennen.
+// Erkannt am Namen (die vorhandene EINKAUFSZETTEL-Liste stammt aus Microsoft To Do und hat eine ms:-ID).
+export const FESTE_LISTEN = [
+  { art: 'zettel', id: 'einkaufszettel', name: 'EINKAUFSZETTEL', namen: ['einkaufszettel'] },
+  { art: 'basics', id: 'einkauf-basics', name: 'EINKAUF BASICS', namen: ['einkaufbasics', 'einkaufsbasics'] },
+] as const;
+export type FesteListe = (typeof FESTE_LISTEN)[number]['art'];
+const listenName = (n: string) => n.toLowerCase().replace(/[\s_-]+/g, '');
+/** 'zettel' | 'basics' für die festen Einkaufslisten, sonst undefined */
+export const festeListe = (l: Pick<List, 'name'>): FesteListe | undefined =>
+  FESTE_LISTEN.find((f) => (f.namen as readonly string[]).includes(listenName(l.name)))?.art;
+export const findeFesteListe = (d: Data, art: FesteListe) =>
+  d.lists.find((l) => !l.deleted && festeListe(l) === art);
 const EPOCH = '1970-01-01T00:00:00.000Z';
 
 export const uid = (): Id => crypto.randomUUID();
@@ -141,6 +155,12 @@ export function normalize(d: Data): Data {
   const byId = <T extends { id: string }>(a: T, b: T) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   const lists = d.lists.filter(keep).sort(byId);
   if (!lists.some((l) => l.id === INBOX_ID)) lists.unshift(emptyData().lists[0]);
+  for (const f of FESTE_LISTEN) {
+    if (lists.some((l) => !l.deleted && festeListe(l) === f.art)) continue;
+    const i = lists.findIndex((l) => l.id === f.id);
+    const l = { id: f.id, name: f.name, order: 0, createdAt: EPOCH, updatedAt: EPOCH };
+    if (i >= 0) lists[i] = l; else lists.push(l);
+  }
   return { version: 1, lists, tasks: d.tasks.filter(keep).sort(byId) };
 }
 

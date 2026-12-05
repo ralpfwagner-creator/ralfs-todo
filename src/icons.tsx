@@ -38,3 +38,4 @@ export const Sync = P('M20 11a8 8 0 0 0-14.3-4.3L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 
 export const Edit = P('M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z');
 export const MoveIcon = P('M4 7h11M4 12h7M4 17h7M15 13l4 4-4 4M19 17h-7');
 export const Cart = P(<><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1" /><circle cx="9.5" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></>);
+export const Fridge = P(<><rect x="6" y="2.5" width="12" height="19" rx="2" /><path d="M6 9.5h12M9 5.5v2M9 12.5v3" /></>);

@@ -4,7 +4,7 @@
 //   { version: 1, erstellt, rezept: { id, titel, portionen }, zutaten: [{ name, menge, einheit }] }
 // Beim Abgleich holt die ToDo-App die Dateien ab (store.holeEinkauf), sortiert jede Zutat als eigene
 // Aufgabe in den Einkaufszettel ein und löscht die Datei.
-import { Data, List, Task, now } from './model';
+import { Data, List, Task, findeFesteListe, now, uid } from './model';
 
 export const KATEGORIEN = [
   'Obst', 'Gemüse & Kräuter', 'Brot & Backwaren', 'Fleisch & Wurst', 'Fisch', 'Milchprodukte & Eier',
@@ -206,9 +206,9 @@ const gleich = (a: string | null, b: string | null) => norm(a ?? '') === norm(b 
 export function uebernehmeEinkauf(data: Data, datei: string, e: EinkaufDatei): Data {
   const ts = now();
   let lists = data.lists;
-  let liste = lists.find((l) => !l.deleted && norm(l.name) === 'einkaufszettel') ?? lists.find((l) => !l.deleted && istEinkaufsliste(l));
+  let liste = findeFesteListe(data, 'zettel');
   if (!liste) {
-    liste = { id: 'einkaufszettel', name: 'Einkaufszettel', order: Math.max(0, ...lists.map((l) => l.order)) + 1, createdAt: ts, updatedAt: ts };
+    liste = { id: 'einkaufszettel', name: 'EINKAUFSZETTEL', order: Math.max(0, ...lists.map((l) => l.order)) + 1, createdAt: ts, updatedAt: ts };
     lists = [...lists.filter((l) => l.id !== liste!.id), liste];
   }
   const herkunft = `${e.rezept.titel} (${e.rezept.portionen})`;
@@ -233,4 +233,29 @@ export function uebernehmeEinkauf(data: Data, datei: string, e: EinkaufDatei): D
     });
   });
   return { ...data, lists, tasks };
+}
+
+/**
+ * „Leerer Kühlschrank“: kopiert alle offenen Artikel aus EINKAUF BASICS in den Einkaufszettel.
+ * Was dort schon offen steht (gleicher Name), wird nicht doppelt angelegt. Die Basics bleiben stehen.
+ */
+export function basicsInZettel(data: Data): { data: Data; anzahl: number } {
+  const zettel = findeFesteListe(data, 'zettel');
+  const basics = findeFesteListe(data, 'basics');
+  if (!zettel || !basics) return { data, anzahl: 0 };
+  const schluessel = (t: Task) => norm(t.einkauf?.name ?? t.title);
+  const offen = new Set(data.tasks.filter((t) => t.listId === zettel.id && !t.done && !t.deleted).map(schluessel));
+  const ts = now();
+  const neu: Task[] = [];
+  const quelle = data.tasks.filter((t) => t.listId === basics.id && !t.done && !t.deleted).sort((a, b) => a.order - b.order);
+  quelle.forEach((t, i) => {
+    if (offen.has(schluessel(t))) return;
+    offen.add(schluessel(t));
+    neu.push({
+      id: uid(), listId: zettel.id, title: t.title, note: '', done: false, important: t.important, steps: [],
+      ...(t.einkauf ? { einkauf: t.einkauf } : {}), kategorie: kategorieVon(t),
+      order: -Date.now() + i, createdAt: ts, updatedAt: ts,
+    });
+  });
+  return { data: neu.length ? { ...data, tasks: [...data.tasks, ...neu] } : data, anzahl: neu.length };
 }

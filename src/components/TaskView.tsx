@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Data, INBOX_ID, fmtLongDate, today } from '../model';
+import { Data, INBOX_ID, festeListe, fmtLongDate, today } from '../model';
 import { store } from '../store';
 import { View, plannedGroups, tasksFor, viewKey, viewTitle } from '../views';
 import { TaskRow } from './TaskRow';
@@ -27,7 +27,14 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
   const inputRef = useRef<HTMLInputElement>(null);
   const key = viewKey(view);
   const isList = view.kind === 'list';
-  const isCustomList = isList && view.id !== INBOX_ID;
+  const fest = isList ? festeListe(data.lists.find((l) => l.id === view.id) ?? { name: '' }) : undefined;
+  const isCustomList = isList && view.id !== INBOX_ID && !fest;
+  const [kuehlschrank, setKuehlschrank] = useState<string | null>(null);
+  const leererKuehlschrank = () => {
+    const n = store.basicsUebernehmen();
+    setKuehlschrank(n ? `✓ ${n} Artikel übernommen` : 'Alles schon auf dem Zettel');
+    setTimeout(() => setKuehlschrank(null), 2500);
+  };
   const showList = !isList;
   const einkauf = isList && data.lists.some((l) => l.id === view.id && istEinkaufsliste(l));
   const showDone = doneOpen[key] ?? true;
@@ -79,6 +86,11 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
           )}
           {view.kind === 'myday' && <div className="subtitle">{fmtLongDate()}</div>}
         </div>
+        {fest === 'zettel' && (
+          <button className="kuehlschrank" onClick={leererKuehlschrank} title="Alle Artikel aus EINKAUF BASICS auf den Einkaufszettel">
+            {kuehlschrank ?? <><I.Fridge size={18} /> Leerer Kühlschrank</>}
+          </button>
+        )}
         {isCustomList && (
           <div className="menu-wrap">
             <button className="icon-btn" onClick={() => setMenu(!menu)} title="Listenoptionen"><I.More /></button>

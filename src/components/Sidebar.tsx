@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Data, INBOX_ID } from '../model';
+import { Data, INBOX_ID, festeListe } from '../model';
 import { Snapshot, store } from '../store';
 import { View, openCount, viewKey, visibleLists } from '../views';
 import * as I from '../icons';
@@ -76,7 +76,7 @@ export function Sidebar({ snap, view, onView, onSettings, onRenameRequest }: Pro
         {smart.map((s) => <Item key={s.label} {...s} />)}
         <div className="nav-sep" />
         {lists.map((l) => (
-          <Item key={l.id} v={{ kind: 'list', id: l.id }} label={l.name} icon={<I.ListIcon />} cls="c-list" />
+          <Item key={l.id} v={{ kind: 'list', id: l.id }} label={l.name} icon={festeListe(l) ? <I.Cart /> : <I.ListIcon />} cls="c-list" />
         ))}
       </nav>
 

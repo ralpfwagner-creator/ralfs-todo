@@ -106,6 +106,12 @@
   angezeigt: Obst, Gemüse & Kräuter, Brot, Fleisch, Fisch, Milchprodukte & Eier, Tiefkühl, Nudeln/Reis,
   Backen, Nüsse, Konserven, Öl/Saucen, Gewürze, Getränke, Haushalt, Sonstiges. Die Abteilung wird über
   Stichwörter aus dem Namen erraten und lässt sich im Detailbereich (🛒-Auswahl) ändern.
+- **Feste Listen:** `EINKAUFSZETTEL` und `EINKAUF BASICS` stehen immer direkt unter „Aufgaben“,
+  haben ein Warenkorb-Symbol und lassen sich weder löschen noch umbenennen. Sie werden am Namen
+  erkannt (`FESTE_LISTEN` in `src/model.ts`) und beim Laden angelegt, falls es sie nicht gibt.
+- **„Leerer Kühlschrank“** (Knopf im EINKAUFSZETTEL) kopiert alle offenen Artikel aus EINKAUF BASICS in
+  den Einkaufszettel und sortiert sie ein. Was dort schon offen steht, wird nicht doppelt angelegt;
+  die Basics bleiben als Vorlage stehen.
 - **Warenkorb der Rezepte-App:** Sie legt je Klick eine Datei in `Apps/Ralfs TODO App/einkauf/` ab
   (`{ version, erstellt, rezept: { id, titel, portionen }, zutaten: [{ name, menge, einheit }] }`).
   Beim Abgleich (`store.holeEinkauf`) wird jede Zutat ein eigener Eintrag im Einkaufszettel; gleiche

@@ -1,10 +1,10 @@
 // Zentraler Datenspeicher: lokal (localStorage) + Abgleich mit Dropbox.
 import { useSyncExternalStore } from 'react';
 import { DROPBOX_EINKAUF, DROPBOX_FILE } from './config';
-import { parseEinkauf, uebernehmeEinkauf } from './einkauf';
+import { basicsInZettel, parseEinkauf, uebernehmeEinkauf } from './einkauf';
 import * as dbx from './dropbox';
 import {
-  Data, Id, List, Task, INBOX_ID, emptyData, mergeData, normalize, now, nextDue, parseData, today, uid,
+  Data, Id, List, Task, INBOX_ID, emptyData, festeListe, mergeData, normalize, now, nextDue, parseData, today, uid,
 } from './model';
 
 export type SyncStatus = 'local' | 'syncing' | 'ok' | 'error' | 'offline';
@@ -27,7 +27,7 @@ function loadLocal(): Data {
     const t = localStorage.getItem(LS_DATA);
     if (t) return parseData(t);
   } catch { /* ignore */ }
-  return emptyData();
+  return normalize(emptyData());
 }
 
 class Store {
@@ -124,6 +124,13 @@ class Store {
       this.running = false;
       if (this.again) { this.again = false; void this.sync(); }
     }
+  }
+
+  /** „Leerer Kühlschrank“: offene Artikel aus EINKAUF BASICS in den Einkaufszettel. Gibt die Anzahl zurück. */
+  basicsUebernehmen(): number {
+    const { data, anzahl } = basicsInZettel(this.data);
+    if (anzahl) this.commit(data);
+    return anzahl;
   }
 
   /** Holt Zutaten aus der Rezepte-App ab und sortiert sie in den Einkaufszettel ein. */
@@ -224,7 +231,8 @@ class Store {
   }
 
   deleteList(id: Id) {
-    if (id === INBOX_ID) return;
+    const l = this.data.lists.find((x) => x.id === id);
+    if (id === INBOX_ID || (l && festeListe(l))) return;
     const ts = now();
     this.commit({
       ...this.data,
