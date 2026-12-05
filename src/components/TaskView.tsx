@@ -91,6 +91,21 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
             {kuehlschrank ?? <><I.Fridge size={18} /> Leerer Kühlschrank</>}
           </button>
         )}
+        {fest === 'zettel' && view.kind === 'list' && (
+          <button
+            className="leeren" title="Einkaufszettel leeren (alle Einträge löschen, auch erledigte)"
+            disabled={open.length + done.length === 0}
+            onClick={() => {
+              const n = open.length + done.length;
+              if (confirm(`Alle ${n} Einträge vom Einkaufszettel löschen – auch die erledigten?`)) {
+                store.clearList(view.id);
+                onSelect(null);
+              }
+            }}
+          >
+            <I.Trash size={20} />
+          </button>
+        )}
         {isCustomList && (
           <div className="menu-wrap">
             <button className="icon-btn" onClick={() => setMenu(!menu)} title="Listenoptionen"><I.More /></button>

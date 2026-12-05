@@ -20,7 +20,7 @@ Geräten abgeglichen. Es gibt keinen eigenen Server und keine laufenden Kosten.
 - Listen anlegen, umbenennen (Doppelklick auf den Titel) und löschen
 - Suche über Titel, Notizen und Schritte
 - **Einkaufszettel** nach Abteilungen sortiert; Zutaten kommen per Warenkorb-Knopf direkt aus „Ralfs Rezepte“
-- Feste Listen **EINKAUFSZETTEL** und **EINKAUF BASICS** ganz oben; Knopf **„Leerer Kühlschrank“** übernimmt alle Basics in den Einkaufszettel
+- Feste Listen **EINKAUFSZETTEL** und **EINKAUF BASICS** ganz oben; Knopf **„Leerer Kühlschrank“** übernimmt alle Basics in den Einkaufszettel, der **Mülleimer** daneben leert den Einkaufszettel komplett (auch Erledigtes, mit Sicherheitsabfrage)
 - Offline nutzbar, Abgleich über Dropbox, Handy-Ansicht
 - Import der Microsoft-To-Do-Sicherung, Sicherung als Datei herunterladen
 

@@ -214,6 +214,19 @@ class Store {
     this.updateTask(id, { deleted: true });
   }
 
+  /** Löscht alle Einträge einer Liste – offene und erledigte. Gibt die Anzahl zurück. */
+  clearList(listId: Id): number {
+    const ts = now();
+    let n = 0;
+    const tasks = this.data.tasks.map((t) => {
+      if (t.listId !== listId || t.deleted) return t;
+      n++;
+      return { ...t, deleted: true, updatedAt: ts };
+    });
+    if (n) this.commit({ ...this.data, tasks });
+    return n;
+  }
+
   // ---------- Listen ----------
 
   addList(name: string): Id {
