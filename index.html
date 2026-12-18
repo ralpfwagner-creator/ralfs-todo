@@ -13,6 +13,43 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Notanzeige: Bleibt die App leer (z. B. weil offline eine Programmdatei fehlt), zeigt sie
+      // nach 6 s den Grund an, statt nur weiß zu bleiben – auf dem iPhone gibt es keine Konsole.
+      (function () {
+        var fehler = [];
+        addEventListener('error', function (e) {
+          var t = e.target && e.target !== window ? 'Datei nicht geladen: ' + (e.target.src || e.target.href) : e.message;
+          fehler.push(String(t || 'unbekannter Fehler'));
+        }, true);
+        addEventListener('unhandledrejection', function (e) {
+          fehler.push('Promise: ' + String((e.reason && e.reason.message) || e.reason));
+        });
+        setTimeout(async function () {
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount) return;
+          var kopie = '?';
+          try {
+            var namen = await caches.keys();
+            var teile = [];
+            for (var i = 0; i < namen.length; i++) teile.push(namen[i].split('-http')[0] + ': ' + (await (await caches.open(namen[i])).keys()).length);
+            kopie = teile.join(', ') || 'leer';
+          } catch (err) { kopie = 'Fehler ' + err; }
+          var box = document.createElement('div');
+          box.style.cssText = 'font:15px/1.45 -apple-system,system-ui,sans-serif;padding:60px 24px;color:#222;white-space:pre-wrap;word-break:break-word';
+          box.textContent = 'Die App ist nicht gestartet.\n\n' + (fehler.join('\n') || 'Keine Fehlermeldung.') +
+            '\n\nOnline: ' + (navigator.onLine ? 'ja' : 'nein') +
+            '\nService Worker: ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'aktiv' : 'nein') +
+            '\nOffline-Kopie: ' + kopie;
+          var knopf = document.createElement('button');
+          knopf.textContent = 'Neu laden';
+          knopf.style.cssText = 'display:block;margin-top:20px;font:inherit;padding:8px 18px';
+          knopf.onclick = function () { location.reload(); };
+          box.appendChild(knopf);
+          root.appendChild(box);
+        }, 6000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
