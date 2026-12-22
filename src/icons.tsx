@@ -39,3 +39,8 @@ export const Edit = P('M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z');
 export const MoveIcon = P('M4 7h11M4 12h7M4 17h7M15 13l4 4-4 4M19 17h-7');
 export const Cart = P(<><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1" /><circle cx="9.5" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></>);
 export const Fridge = P(<><rect x="6" y="2.5" width="12" height="19" rx="2" /><path d="M6 9.5h12M9 5.5v2M9 12.5v3" /></>);
+export const Share = P('M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7');
+export const Copy = P(<><rect x="8.5" y="8.5" width="12" height="12" rx="2" /><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3" /></>);
+export const Mail = P(<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></>);
+export const Chat = P('M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.2A8 8 0 1 1 20 11.5Z');
+export const Download = P('M12 3v12M7.5 10.5 12 15l4.5-4.5M5 19h14');

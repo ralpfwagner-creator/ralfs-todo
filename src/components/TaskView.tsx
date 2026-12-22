@@ -3,7 +3,7 @@ import { Data, INBOX_ID, festeListe, fmtLongDate, today } from '../model';
 import { store } from '../store';
 import { View, plannedGroups, tasksFor, viewKey, viewTitle } from '../views';
 import { TaskRow } from './TaskRow';
-import { einkaufGruppen, istEinkaufsliste } from '../einkauf';
+import { einkaufGruppen, einkaufText, istEinkaufsliste } from '../einkauf';
 import * as I from '../icons';
 
 interface Props {
@@ -17,6 +17,24 @@ interface Props {
 }
 
 const DONE_KEY = 'rtodo.doneOpen';
+
+/** In die Zwischenablage; ältere Browser und eingebettete Ansichten über ein unsichtbares Textfeld. */
+async function kopiere(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = text;
+    t.style.position = 'fixed';
+    t.style.opacity = '0';
+    document.body.appendChild(t);
+    t.select();
+    const ok = document.execCommand('copy');
+    t.remove();
+    return ok;
+  }
+}
 
 export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, onRenameDone }: Props) {
   const { open, done } = tasksFor(data, view);
@@ -35,6 +53,9 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
     setKuehlschrank(n ? `✓ ${n} Artikel übernommen` : 'Alles schon auf dem Zettel');
     setTimeout(() => setKuehlschrank(null), 2500);
   };
+  const [teilen, setTeilen] = useState(false);
+  const [teilenMeldung, setTeilenMeldung] = useState<string | null>(null);
+  const melde = (t: string) => { setTeilenMeldung(t); setTimeout(() => setTeilenMeldung(null), 2500); };
   const showList = !isList;
   const einkauf = isList && data.lists.some((l) => l.id === view.id && istEinkaufsliste(l));
   const showDone = doneOpen[key] ?? true;
@@ -90,6 +111,47 @@ export function TaskView({ data, view, selectedId, onSelect, onMenu, renameId, o
           <button className="kuehlschrank" onClick={leererKuehlschrank} title="Alle Artikel aus EINKAUF BASICS auf den Einkaufszettel">
             {kuehlschrank ?? <><I.Fridge size={18} /> Leerer Kühlschrank</>}
           </button>
+        )}
+        {fest === 'zettel' && (
+          <div className="menu-wrap">
+            <button className="leeren teilen" title="Einkaufszettel exportieren und weiterleiten"
+              disabled={open.length === 0} onClick={() => setTeilen(!teilen)}>
+              <I.Share size={20} />
+            </button>
+            {teilenMeldung && <div className="teilen-meldung">{teilenMeldung}</div>}
+            {teilen && (() => {
+              const text = einkaufText(open, heading);
+              const zu = () => setTeilen(false);
+              return (
+                <div className="menu" onMouseLeave={zu}>
+                  {'share' in navigator && (
+                    <button onClick={() => { zu(); void navigator.share({ title: heading, text }).catch(() => {}); }}>
+                      <I.Share size={16} /> Teilen …
+                    </button>
+                  )}
+                  <button onClick={() => { zu(); void kopiere(text).then((ok) => melde(ok ? 'Kopiert – jetzt einfügen' : 'Kopieren nicht möglich')); }}>
+                    <I.Copy size={16} /> Als Text kopieren
+                  </button>
+                  <button onClick={() => { zu(); location.href = `mailto:?subject=${encodeURIComponent(heading)}&body=${encodeURIComponent(text)}`; }}>
+                    <I.Mail size={16} /> Per E-Mail
+                  </button>
+                  <button onClick={() => { zu(); window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener'); }}>
+                    <I.Chat size={16} /> Per WhatsApp
+                  </button>
+                  <button onClick={() => {
+                    zu();
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+                    a.download = `Einkaufszettel ${new Date().toISOString().slice(0, 10)}.txt`;
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                  }}>
+                    <I.Download size={16} /> Als Textdatei speichern
+                  </button>
+                </div>
+              );
+            })()}
+          </div>
         )}
         {fest === 'zettel' && view.kind === 'list' && (
           <button

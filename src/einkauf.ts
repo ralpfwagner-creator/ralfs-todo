@@ -259,3 +259,13 @@ export function basicsInZettel(data: Data): { data: Data; anzahl: number } {
   });
   return { data: neu.length ? { ...data, tasks: [...data.tasks, ...neu] } : data, anzahl: neu.length };
 }
+
+// ---------- Export ----------
+
+/** Einkaufszettel als Text zum Weiterleiten, nach Abteilungen gruppiert (nur offene Artikel). */
+export function einkaufText(tasks: Task[], titel = 'Einkaufszettel'): string {
+  const datum = new Date().toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const teile = einkaufGruppen(tasks.filter((t) => !t.done && !t.deleted))
+    .map((g) => `${g.title}\n${g.tasks.map((t) => `• ${t.title}`).join('\n')}`);
+  return [`🛒 ${titel} (${datum})`, ...teile].join('\n\n');
+}

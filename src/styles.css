@@ -119,6 +119,13 @@ code { background: #333; padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
 }
 .leeren:hover:not(:disabled) { background: #c8423b; }
 .leeren:disabled { opacity: 0.4; cursor: default; }
+.teilen:hover:not(:disabled) { background: #2f6fb3; }
+.menu-wrap .menu { z-index: 20; }
+.teilen-meldung {
+  position: absolute; right: 0; top: 44px; white-space: nowrap; z-index: 20;
+  background: #2b2b2b; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 13px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
 .main-title h1 {
   margin: 0; font-size: 30px; font-weight: 600; color: var(--head, #fff);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

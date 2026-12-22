@@ -112,6 +112,9 @@
 - **„Leerer Kühlschrank“** (Knopf im EINKAUFSZETTEL) kopiert alle offenen Artikel aus EINKAUF BASICS in
   den Einkaufszettel und sortiert sie ein. Was dort schon offen steht, wird nicht doppelt angelegt;
   die Basics bleiben als Vorlage stehen.
+- **Exportieren** (Teilen-Knopf im EINKAUFSZETTEL): offene Artikel als Text nach Abteilungen
+  (`einkaufText`). Teilen-Menü des Geräts (wo der Browser es kann, z. B. iPhone/Android), Kopieren,
+  E-Mail, WhatsApp oder als `.txt`-Datei.
 - **Warenkorb der Rezepte-App:** Sie legt je Klick eine Datei in `Apps/Ralfs TODO App/einkauf/` ab
   (`{ version, erstellt, rezept: { id, titel, portionen }, zutaten: [{ name, menge, einheit }] }`).
   Beim Abgleich (`store.holeEinkauf`) wird jede Zutat ein eigener Eintrag im Einkaufszettel; gleiche
